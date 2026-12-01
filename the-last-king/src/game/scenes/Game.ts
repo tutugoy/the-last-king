@@ -1,4 +1,5 @@
 import { Scene, Input, Math as PhaserMath } from 'phaser';
+import { King } from '../entities/king';
 
 export class Game extends Scene
 {
@@ -11,7 +12,7 @@ export class Game extends Scene
 
     private restart!: Phaser.Input.Keyboard.Key;
 
-    private king!: Phaser.GameObjects.Rectangle;
+    private king!: King;
     private kingHealth!: number;
     private kingMaxHealth!: number;
     private healthBarBackground!: Phaser.GameObjects.Rectangle;
@@ -49,7 +50,7 @@ export class Game extends Scene
         this.tertiaryMode = false;
         this.lastSecondaryModeTime = Number.NEGATIVE_INFINITY;
         console.log('test');
-        this.king = this.add.rectangle(200, 500, 40, 50, 0x4169e1)
+        this.king = new King(this, 200, 500);
         this.kingHealth = 100;
         this.kingMaxHealth = 100;
         // The sprite's bottom center is its hilt.
@@ -63,11 +64,6 @@ export class Game extends Scene
         const platform2 = this.add.rectangle(630, 400 , 200, 25, 0x8b5a2b)
         platforms.add(platform1)
         platforms.add(platform2)
-        this.physics.add.existing(this.king)
-        const body = this.king.body as Phaser.Physics.Arcade.Body;
-
-        body.setMaxVelocity(250, 600);
-        body.setDragX(600);
 
         this.physics.add.existing(ground, true)
         this.physics.add.collider(this.king, ground)
