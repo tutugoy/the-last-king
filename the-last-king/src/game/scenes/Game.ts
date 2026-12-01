@@ -1,5 +1,6 @@
 import { Scene, Input, Math as PhaserMath } from 'phaser';
 import { King } from '../entities/king';
+import { HealthBar } from '../ui/healthBar';
 
 export class Game extends Scene
 {
@@ -15,9 +16,8 @@ export class Game extends Scene
     private king!: King;
     private kingHealth!: number;
     private kingMaxHealth!: number;
-    private healthBarBackground!: Phaser.GameObjects.Rectangle;
-    private healthBar!: Phaser.GameObjects.Rectangle;
-    private lastHazardDamageTime: number = 0;
+    private healthBar!: HealthBar;
+    private lastHazardDamageTime: number = Number.NEGATIVE_INFINITY;
     private gameOver: boolean = false;
     private sword!: Phaser.GameObjects.Image;
     private swordHiltMaxDistance: number = 50;
@@ -70,14 +70,7 @@ export class Game extends Scene
         this.physics.add.collider(this.king, platform1)
 
         this.physics.add.collider(this.king, platform2, () => {
-
-            // testing platform damage over time
-            if (this.time.now - this.lastHazardDamageTime >= 1000) {
-                this.kingHealth -= 10;
-                this.kingHealth = Math.max(0, this.kingHealth);
-                this.healthBar.setSize((this.kingHealth / this.kingMaxHealth) * 200, 25);
-                this.lastHazardDamageTime = this.time.now;
-            }
+            this.takeDamage(10, 1000);
         });
 
         this.keys = {
@@ -92,17 +85,30 @@ export class Game extends Scene
         //follow main dude
         this.cameras.main.setBounds(0, 0, 3000, 800);
         this.cameras.main.startFollow(this.king, true, 0.1, 0.1);
-        // health bar bc
-        this.healthBarBackground = this.add.rectangle(30,30,200,25,0x333333);
-        this.healthBarBackground.setOrigin(0,0);
-        this.healthBarBackground.setScrollFactor(0);
         // health bar
-        this.healthBar = this.add.rectangle(30,30,200,25, 0x00ff00);
-        this.healthBar.setOrigin(0,0);
-        this.healthBar.setScrollFactor(0);
+        this.healthBar = new HealthBar(this, 30, 30, 200, 25);
+        this.healthBar.setHealth(this.kingHealth, this.kingMaxHealth);
 
         this.input.mouse?.disableContextMenu();
 
+    }
+
+    private takeDamage(amount: number, cooldownMs: number = 0)
+    {
+        if (this.gameOver || this.time.now - this.lastHazardDamageTime < cooldownMs) {
+            return;
+        }
+
+        this.lastHazardDamageTime = this.time.now;
+        this.kingHealth = PhaserMath.Clamp(
+            this.kingHealth - amount,
+            0,
+            this.kingMaxHealth
+        );
+
+        if (this.healthBar) {
+            this.healthBar.setHealth(this.kingHealth, this.kingMaxHealth);
+        }
     }
     
     update (time: number, delta: number)
