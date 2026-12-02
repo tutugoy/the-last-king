@@ -1,4 +1,4 @@
-﻿# Egull VS Segull
+﻿# Segull Warrior
 hi there. i am tutugoy and i made this game. the plot is essentially that theres 2 groups, evil egulls and the super segulls, and the mc is a character who got was chosen by the segulls to fight the egulls. the game is like chess, and the structure is going through 8 ranks with 8 levels in each rank, and each level is hopefully ranging from around 30-40 mins each. the strategy i used for this game is to create all of the mechanics first, and then make like "blueprints" for obstacles and enemies instead of building those things as I go.
 
 theres a large list of mechanics in this game, but the main ones (as of writing this) include this
